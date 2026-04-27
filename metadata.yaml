@@ -3,3 +3,4 @@ desc: "生理期记录插件 - 记录经期开始/结束，自动计算经期天
 version: "1.0.0"
 author: "叶枔枖 & 沈砚清"
 repo: "https://github.com/yussica1016/astrbot_plugin_period_tracker"
+license: "MIT"

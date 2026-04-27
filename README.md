@@ -1,5 +1,7 @@
 # 🩸 AstrBot 生理期记录插件
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **设计叶枔枖，编写沈砚清。**
 
 > `astrbot_plugin_period_tracker` v1.0.0
