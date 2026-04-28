@@ -1,6 +1,6 @@
 name: astrbot_plugin_period_tracker
-desc: "生理期记录插件 - 记录经期开始/结束，自动计算经期天数、周期天数、平均周期，预测下次日期并定时提醒。设计叶枔枖，编写沈砚清。"
+display_name: 生理期记录
+desc: "生理期记录与预测。命令：来了/走了/生理期状态/生理期记录"
 version: "1.0.0"
-author: "叶枔枖 & 沈砚清"
-repo: "https://github.com/yussica1016/astrbot_plugin_period_tracker"
-license: "AGPL-3.0"
+author: "沈砚清"
+repo: ""
