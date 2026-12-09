@@ -108,7 +108,7 @@ astrbot_plugin_period_tracker/
 
 ## 九、时区说明
 
-所有日期按插件配置里的 `tz_offset`（UTC 偏移小时数）计算，默认 UTC+3，可在面板里改。
+所有日期按插件配置里的 `tz_offset`（UTC 偏移小时数）计算，默认 UTC+8，可在面板里改。
 
 ## 十、注意事项
 

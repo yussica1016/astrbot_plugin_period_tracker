@@ -16,7 +16,7 @@ from pathlib import Path
 from astrbot.api import AstrBotConfig
 
 # 时区（UTC 偏移小时），可在插件配置 tz_offset 里改
-MSK = timezone(timedelta(hours=3))
+LOCAL_TZ = timezone(timedelta(hours=8))
 
 # 数据放在 AstrBot 的 data/plugin_data 下，插件更新不会丢；旧版本存在插件目录里的数据会自动搬过去
 _PLUGIN_DIR = Path(__file__).resolve().parent
@@ -39,7 +39,7 @@ def _allowed(event) -> bool:
 
 
 def _now():
-    return datetime.now(MSK)
+    return datetime.now(LOCAL_TZ)
 
 
 def _today_str():
@@ -62,7 +62,7 @@ def _save_data(data):
 
 
 def _parse_date(s):
-    return datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=MSK)
+    return datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=LOCAL_TZ)
 
 
 def _calc_cycle_days(records):
@@ -108,13 +108,13 @@ def _predict_next(data):
 class PeriodTracker(Star):
     def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
-        global TARGET_QQ, MSK
+        global TARGET_QQ, LOCAL_TZ
         cfg = config or {}
         TARGET_QQ = str(cfg.get("target_user", "") or "").strip()
         try:
-            MSK = timezone(timedelta(hours=float(cfg.get("tz_offset", 3))))
+            LOCAL_TZ = timezone(timedelta(hours=float(cfg.get("tz_offset", 8))))
         except (TypeError, ValueError):
-            MSK = timezone(timedelta(hours=3))
+            LOCAL_TZ = timezone(timedelta(hours=8))
         _migrate_old_data()
 
     @filter.command("来了")

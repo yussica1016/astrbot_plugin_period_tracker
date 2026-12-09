@@ -7,6 +7,6 @@
   "tz_offset": {
     "description": "时区，UTC 偏移小时数（例如 8 表示 UTC+8）",
     "type": "float",
-    "default": 3
+    "default": 8
   }
 }
