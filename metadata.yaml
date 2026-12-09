@@ -1,6 +1,6 @@
 name: astrbot_plugin_period_tracker
 display_name: 生理期记录
 desc: "生理期记录与预测。命令：来了/走了/生理期状态/生理期记录"
-version: "1.0.0"
+version: "1.0.1"
 author: "沈砚清"
-repo: ""
+repo: "https://github.com/yussica1016/astrbot_plugin_period_tracker"

@@ -104,7 +104,7 @@ def _predict_next(data):
     return predicted.strftime("%Y-%m-%d"), avg
 
 
-@register("period_tracker", "沈砚清", "生理期记录与预测", "1.0.0")
+@register("period_tracker", "沈砚清", "生理期记录与预测", "1.0.1")
 class PeriodTracker(Star):
     def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
