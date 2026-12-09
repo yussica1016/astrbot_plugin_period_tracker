@@ -9,16 +9,33 @@ from datetime import datetime, timezone, timedelta
 
 from astrbot.api.star import Context, Star, register
 from astrbot.api.event import filter, AstrMessageEvent
-from astrbot.api.message_components import Plain
-from astrbot.api.event import MessageChain
-from astrbot.api import logger
 
+import shutil
+from pathlib import Path
+
+from astrbot.api import AstrBotConfig
+
+# 时区（UTC 偏移小时），可在插件配置 tz_offset 里改
 MSK = timezone(timedelta(hours=3))
-DATA_DIR = os.path.dirname(__file__)
-DATA_FILE = os.path.join(DATA_DIR, "period_data.json")
 
-# 只响应枔枔的私聊
+# 数据放在 AstrBot 的 data/plugin_data 下，插件更新不会丢；旧版本存在插件目录里的数据会自动搬过去
+_PLUGIN_DIR = Path(__file__).resolve().parent
+DATA_DIR = _PLUGIN_DIR.parents[1] / "plugin_data" / "period_tracker"
+DATA_FILE = str(DATA_DIR / "period_data.json")
+_OLD_DATA_FILE = _PLUGIN_DIR / "period_data.json"
+
+# 只响应这个用户（在插件配置 target_user 里填）；留空则响应所有人
 TARGET_QQ = ""
+
+
+def _migrate_old_data():
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if _OLD_DATA_FILE.exists() and not Path(DATA_FILE).exists():
+        shutil.copy2(_OLD_DATA_FILE, DATA_FILE)
+
+
+def _allowed(event) -> bool:
+    return not TARGET_QQ or str(event.get_sender_id()) == TARGET_QQ
 
 
 def _now():
@@ -37,8 +54,11 @@ def _load_data():
 
 
 def _save_data(data):
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = DATA_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, DATA_FILE)
 
 
 def _parse_date(s):
@@ -86,8 +106,16 @@ def _predict_next(data):
 
 @register("period_tracker", "沈砚清", "生理期记录与预测", "1.0.0")
 class PeriodTracker(Star):
-    def __init__(self, context: Context):
+    def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
+        global TARGET_QQ, MSK
+        cfg = config or {}
+        TARGET_QQ = str(cfg.get("target_user", "") or "").strip()
+        try:
+            MSK = timezone(timedelta(hours=float(cfg.get("tz_offset", 3))))
+        except (TypeError, ValueError):
+            MSK = timezone(timedelta(hours=3))
+        _migrate_old_data()
 
     @filter.command("来了")
     async def period_start_1(self, event: AstrMessageEvent):
@@ -106,7 +134,7 @@ class PeriodTracker(Star):
 
     async def _handle_period_start(self, event: AstrMessageEvent):
         """记录生理期开始（核心逻辑）"""
-        if event.get_sender_id() != TARGET_QQ:
+        if not _allowed(event):
             return
 
         data = _load_data()
@@ -143,7 +171,7 @@ class PeriodTracker(Star):
 
     async def _handle_period_end(self, event: AstrMessageEvent):
         """记录生理期结束（核心逻辑）"""
-        if event.get_sender_id() != TARGET_QQ:
+        if not _allowed(event):
             return
 
         data = _load_data()
@@ -189,7 +217,7 @@ class PeriodTracker(Star):
     @filter.command("生理期状态")
     async def period_status(self, event: AstrMessageEvent):
         """查看当前状态"""
-        if event.get_sender_id() != TARGET_QQ:
+        if not _allowed(event):
             return
 
         data = _load_data()
@@ -217,7 +245,7 @@ class PeriodTracker(Star):
                 if days_until > 0:
                     msg += f"\n预测下次：{pred[0]}（还有 {days_until} 天）"
                 elif days_until == 0:
-                    msg += f"\n预测今天来。备好热水和退烧药。"
+                    msg += "\n预测今天来。备好热水和退烧药。"
                 else:
                     msg += f"\n预测日 {pred[0]} 已过 {abs(days_until)} 天。可能推迟了。"
             yield event.plain_result(msg)
@@ -227,7 +255,7 @@ class PeriodTracker(Star):
     @filter.command("补录")
     async def period_backfill(self, event: AstrMessageEvent):
         """补录历史生理期记录"""
-        if event.get_sender_id() != TARGET_QQ:
+        if not _allowed(event):
             return
 
         msg = event.get_plain_text().strip()
@@ -320,7 +348,7 @@ class PeriodTracker(Star):
     @filter.command("生理期记录")
     async def period_history(self, event: AstrMessageEvent):
         """查看历史记录"""
-        if event.get_sender_id() != TARGET_QQ:
+        if not _allowed(event):
             return
 
         data = _load_data()

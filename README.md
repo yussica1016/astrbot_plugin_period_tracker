@@ -14,7 +14,6 @@
 astrbot_plugin_period_tracker/
 ├── main.py              # 插件主逻辑
 ├── metadata.yaml        # 插件元数据
-├── period_data.json     # 数据存储（自动生成）
 └── README.md            # 本文件
 ```
 
@@ -55,7 +54,7 @@ astrbot_plugin_period_tracker/
 
 ## 四、自动提醒
 
-通过定时任务实现，每天莫斯科时间 10:00 自动检查：
+通过定时任务实现，每天 10:00（按插件配置的时区） 自动检查：
 
 1. 预测日前2天 → 提醒"快来了，备好热水和退烧药"
 2. 经期中超过10天 → 提醒"时间有点长，注意身体"
@@ -96,9 +95,9 @@ astrbot_plugin_period_tracker/
 
 ## 七、权限控制
 
-插件内设置了 `TARGET_QQ`，只响应指定QQ号的消息。其他人发送相同命令不会触发任何回复。
+在插件配置里填 `target_user`（用户 ID，如 QQ 号）后，只响应这个用户，其他人发送相同命令不会触发任何回复。留空则所有人都能用。
 
-修改方法：打开 `main.py`，找到 `TARGET_QQ = "..."` 改成目标QQ号。
+修改方法：AstrBot 面板 → 插件 → 生理期记录 → 配置。
 
 ## 八、安装与部署
 
@@ -109,11 +108,11 @@ astrbot_plugin_period_tracker/
 
 ## 九、时区说明
 
-所有日期基于莫斯科时间（UTC+3）。代码中 `MSK = timezone(timedelta(hours=3))`。如需修改时区，改这一行即可。
+所有日期按插件配置里的 `tz_offset`（UTC 偏移小时数）计算，默认 UTC+3，可在面板里改。
 
 ## 十、注意事项
 
-1. `period_data.json` 是唯一的数据文件，建议定期备份
+1. 数据保存在 AstrBot 的 `data/plugin_data/period_tracker/period_data.json`，插件更新不会丢失，建议定期备份；旧版本放在插件目录里的数据会自动搬过来
 2. 手动编辑 JSON 时注意格式，否则插件会读取失败
 3. 如果忘记说"走了"就说了下一次"来了"，上一次会缺少结束记录——可使用 `/补录` 命令补录
 4. 定时提醒依赖 AstrBot 的 future_task 功能，确保容器持续运行

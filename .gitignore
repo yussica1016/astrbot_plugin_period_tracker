@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+period_data.json
+*.tmp
